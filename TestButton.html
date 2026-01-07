@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Button(fancy)</title>
+    <style>
+        :root {
+            --bg-color: #f8f9fa;
+            --container-bg: #ffffff;
+            --text-color: #212529;
+            --btn-primary: #007BFF;
+            --btn-hover: #0056b3;
+            --shadow: rgba(0, 0, 0, 0.1);
+            --border: #dee2e6;
+            --nav-btn-bg: #ffffff;
+            --success: #28a745;
+        }
+
+        .dark-mode {
+            --bg-color: #121212;
+            --container-bg: #1e1e1e;
+            --text-color: #e0e0e0;
+            --btn-primary: #6200ee;
+            --btn-hover: #7c4dff;
+            --shadow: rgba(0, 0, 0, 0.5);
+            --border: #333333;
+            --nav-btn-bg: #2a2a2a;
+            --success: #03dac6;
+        }
+
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.9) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            80% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(0, 123, 255, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(0, 123, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 123, 255, 0); }
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+        }
+
+        .nav-btn {
+            position: absolute;
+            top: 20px;
+            background: var(--nav-btn-bg);
+            border: 1px solid var(--border);
+            color: var(--text-color);
+            padding: 10px 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px var(--shadow);
+            z-index: 10;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px var(--shadow);
+        }
+
+        #refresh-btn { left: 20px; }
+        #theme-toggle { right: 20px; }
+
+        .spinning { animation: spin 0.6s ease-in-out; }
+
+        .container {
+            text-align: center;
+            padding: 3rem;
+            background: var(--container-bg);
+            border-radius: 24px;
+            box-shadow: 0 20px 40px var(--shadow);
+            border: 1px solid var(--border);
+            animation: fadeInScale 0.6s ease-out;
+        }
+
+        button.action-btn {
+            padding: 16px 32px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            border-radius: 12px;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            margin: 10px;
+            outline: none;
+        }
+
+        #test-btn {
+            background-color: var(--btn-primary);
+            color: white;
+            animation: pulse 2s infinite;
+        }
+
+        #test-btn:disabled {
+            background-color: var(--success) !important;
+            animation: none;
+            cursor: default;
+        }
+
+        #reset-btn {
+            background-color: #6c757d;
+            color: white;
+            display: none;
+            animation: popIn 0.4s forwards;
+        }
+
+        #output-message {
+            margin-top: 25px;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--success);
+            height: 35px;
+        }
+    </style>
+</head>
+<body>
+
+    <button class="nav-btn" id="refresh-btn">🔄 Refresh Page</button>
+    <button class="nav-btn" id="theme-toggle">🌙 Switch to Dark Mode</button>
+
+    <div class="container">
+        <button id="test-btn" class="action-btn">Press to Test</button>
+        <div id="output-message"></div>
+        <button id="reset-btn" class="action-btn">Try Again</button>
+    </div>
+
+    <script>
+        const refreshBtn = document.getElementById('refresh-btn');
+        const themeToggle = document.getElementById('theme-toggle');
+        const testBtn = document.getElementById('test-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const output = document.getElementById('output-message');
+
+        // --- Sound Engine ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            const now = audioCtx.currentTime;
+
+            if (type === 'click') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(400, now);
+                gain.gain.setValueAtTime(0.1, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                osc.start();
+                osc.stop(now + 0.1);
+            } else if (type === 'success') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(523.25, now); // C5
+                osc.frequency.exponentialRampToValueAtTime(880, now + 0.2); // A5
+                gain.gain.setValueAtTime(0.1, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                osc.start();
+                osc.stop(now + 0.3);
+            } else if (type === 'toggle') {
+                const isDark = document.body.classList.contains('dark-mode');
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(isDark ? 300 : 600, now);
+                osc.frequency.exponentialRampToValueAtTime(isDark ? 600 : 300, now + 0.2);
+                gain.gain.setValueAtTime(0.05, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+                osc.start();
+                osc.stop(now + 0.2);
+            }
+        }
+
+        // --- Event Handlers ---
+        refreshBtn.addEventListener('click', () => {
+            playSound('click');
+            refreshBtn.classList.add('spinning');
+            setTimeout(() => window.location.reload(), 500);
+        });
+
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            themeToggle.textContent = isDark ? "☀️ Switch to Light Mode" : "🌙 Switch to Dark Mode";
+            playSound('toggle');
+        });
+
+        testBtn.addEventListener('click', () => {
+            playSound('success');
+            output.textContent = "It works!";
+            testBtn.textContent = "Test Successful";
+            testBtn.disabled = true;
+            resetBtn.style.display = "inline-block";
+        });
+
+        resetBtn.addEventListener('click', () => {
+            playSound('click');
+            output.textContent = "";
+            testBtn.textContent = "Press to Test";
+            testBtn.disabled = false;
+            resetBtn.style.display = "none";
+        });
+    </script>
+
+</body>
+</html>
